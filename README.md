@@ -75,6 +75,12 @@ Precedence: CLI flags > environment variables > config file.
 | `ENABLE_NODE_VERSION_SHIM`         | Legacy shim for older `@actual-app/api` checks | `false`              |
 | `INVESTMENT_API_TOKEN`             | Bearer token for API authentication            | unset (disabled)     |
 
+### Price providers
+
+Stock definitions accept `provider: ft` (default), `alphavantage`, `finnhub`, `twelvedata` or `cost`. The `cost` provider needs no API key and makes no network call: it uses the definition's numeric `price` field, which is useful for holdings kept to maturity where the feed should show executed cost rather than a market quote.
+
+For gilts, quotes are per £100 nominal. Keep the holding's `quantity` in £ nominal and `price` per £100; the feed calculates value as `quantity × price / 100` while exports report `quantity` and `unitPrice` in those same units.
+
 ## Usage
 
 ### CLI modes
