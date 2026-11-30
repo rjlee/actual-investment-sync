@@ -1,10 +1,5 @@
 name: Docker build
 
-permissions:
-  contents: read
-  actions: write
-  packages: write
-
 on:
   workflow_dispatch:
   workflow_run:
