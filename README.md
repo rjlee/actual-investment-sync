@@ -77,7 +77,7 @@ Precedence: CLI flags > environment variables > config file.
 
 ### Price providers
 
-Stock definitions accept `provider: ft` (default), `alphavantage`, `finnhub`, `twelvedata` or `cost`. The `cost` provider needs no API key and makes no network call: it uses the definition's numeric `price` field, which is useful for holdings kept to maturity where the feed should show executed cost rather than a market quote.
+Stock definitions accept `provider: ft` (default), `alphavantage`, `finnhub`, `twelvedata` or `cost`. The `cost` provider needs no API key and makes no network call: it uses the definition's numeric `price` field (which must be greater than zero), which is useful for holdings kept to maturity where the feed should show executed cost rather than a market quote.
 
 For gilts, quotes are per £100 nominal. Keep the holding's `quantity` in £ nominal and `price` per £100; the feed calculates value as `quantity × price / 100` while exports report `quantity` and `unitPrice` in those same units.
 

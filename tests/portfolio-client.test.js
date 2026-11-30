@@ -92,6 +92,15 @@ describe('getStockPrice', () => {
     );
   });
 
+  it('throws when the configured cost price is not positive', async () => {
+    await expect(getStockPrice('TR29', 'cost', { price: 0 })).rejects.toThrow(
+      /price for key TR29 must be greater than zero/
+    );
+    await expect(getStockPrice('TR29', 'cost', { price: -89.564 })).rejects.toThrow(
+      /price for key TR29 must be greater than zero/
+    );
+  });
+
   it('parses price from FT HTML via quote__bar selector', async () => {
     const html = `
       <ul class="mod-tearsheet-overview__quote__bar">
