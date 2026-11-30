@@ -1,4 +1,5 @@
 const { getStockPrice } = require('./portfolio-client');
+const { getHoldingValue } = require('./valuation');
 
 /**
  * Build lookup map for stock definitions keyed by friendly name.
@@ -64,9 +65,7 @@ async function buildPortfolioSnapshots(portfolios, stocksLookup) {
       if (typeof price !== 'number' || Number.isNaN(price)) {
         throw new Error(`Failed to resolve price for ${holding.name}`);
       }
-      // Gilts quoted per £100 nominal are valued at quantity × price / 100.
-      const divisor = def.provider === 'cost' ? 100 : 1;
-      const marketValue = Number(((quantity * price) / divisor).toFixed(2));
+      const marketValue = Number(getHoldingValue(def, price, quantity).toFixed(2));
       holdings.push({
         name: holding.name,
         symbol: def.key || '',
