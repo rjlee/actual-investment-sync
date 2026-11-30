@@ -72,7 +72,7 @@
             <option value="cost"${stock.provider === 'cost' ? ' selected' : ''}>Cost (per £100)</option>
           </select>
         </td>
-        <td><input type="number" step="0.0001" class="form-control form-control-sm stock-price" data-s="${sIndex}" value="${escapeHtml(stock.price ?? '')}" placeholder="Cost price"/></td>
+        <td><input type="number" min="0.0001" step="0.0001" class="form-control form-control-sm stock-price" data-s="${sIndex}" value="${escapeHtml(stock.price ?? '')}" placeholder="Cost price"/></td>
         <td><button type="button" class="btn-close btn-remove-stock" data-s="${sIndex}" aria-label="Remove"></button></td>
       </tr>`;
   }

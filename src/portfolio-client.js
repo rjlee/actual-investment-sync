@@ -1,6 +1,7 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
 const logger = require('./logger');
+const { getHoldingValue } = require('./valuation');
 
 /**
  * Fetch current price for a given stock key using Financial Times tearsheet,
@@ -162,6 +163,9 @@ function getCostPrice(key, def) {
       `Cost provider requires a numeric "price" (per £100 nominal) in the stock definition for key ${key}`
     );
   }
+  if (price <= 0) {
+    throw new Error(`Cost provider price for key ${key} must be greater than zero`);
+  }
   return price;
 }
 
@@ -188,8 +192,6 @@ async function getStockPrice(key, provider = 'ft', def) {
 
 /**
  * Calculate total value of a portfolio entry using defined stocks mapping.
- * Cost-priced holdings are quoted per £100 nominal, so their value is
- * quantity × price / 100; other providers use quantity × price.
  *
  * @param {{ cash?: number, stocks: Array<{ name: string, quantity: number }> }} entry
  * @param {{ [name: string]: { key: string, provider?: string, price?: number | string } }} stocksMap
@@ -201,8 +203,7 @@ async function getPortfolioValue(entry, stocksMap) {
     const def = stocksMap[name];
     if (!def) throw new Error(`Unknown stock definition: ${name}`);
     const price = await getStockPrice(def.key, def.provider, def);
-    const holdingValue = def.provider === 'cost' ? (price * quantity) / 100 : price * quantity;
-    total += holdingValue;
+    total += getHoldingValue(def, price, quantity);
   }
   return Number(total.toFixed(2));
 }
