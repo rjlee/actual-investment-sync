@@ -1,3 +1,10 @@
+# [1.5.0](https://github.com/rjlee/actual-investment-sync/compare/v1.4.0...v1.5.0) (2026-11-30)
+
+
+### Features
+
+* add cost provider for held-to-maturity gilts ([#219](https://github.com/rjlee/actual-investment-sync/issues/219)) ([b0c4d6e](https://github.com/rjlee/actual-investment-sync/commit/b0c4d6e8a9c3a438593e3025c4497499014f9aeb))
+
 # [1.4.0](https://github.com/rjlee/actual-investment-sync/compare/v1.3.0...v1.4.0) (2026-03-21)
 
 
