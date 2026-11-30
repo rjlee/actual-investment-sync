@@ -1,3 +1,10 @@
+## [1.5.1](https://github.com/rjlee/actual-investment-sync/compare/v1.5.0...v1.5.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* expose cost provider and price in mapping UI ([#221](https://github.com/rjlee/actual-investment-sync/issues/221)) ([7939c52](https://github.com/rjlee/actual-investment-sync/commit/7939c52f28119e2f0abcbfe41f3e9a133710f5c3))
+
 # [1.5.0](https://github.com/rjlee/actual-investment-sync/compare/v1.4.0...v1.5.0) (2026-11-30)
 
 
