@@ -2,13 +2,13 @@ const { getStockPrice } = require('./portfolio-client');
 
 /**
  * Build lookup map for stock definitions keyed by friendly name.
- * @param {Array<{name: string, key: string, provider?: string}>} stocks
+ * @param {Array<{name: string, key: string, provider?: string, price?: number | string}>} stocks
  */
 function buildStocksLookup(stocks) {
   const map = {};
   for (const stock of stocks || []) {
     if (stock && stock.name) {
-      map[stock.name] = { key: stock.key, provider: stock.provider };
+      map[stock.name] = { key: stock.key, provider: stock.provider, price: stock.price };
     }
   }
   return map;
@@ -17,7 +17,7 @@ function buildStocksLookup(stocks) {
 /**
  * Fetch prices for every unique stock referenced by the portfolios.
  * @param {Array<{stocks?: Array<{name: string}>}>} portfolios
- * @param {Record<string, {key: string, provider?: string}>} stocksLookup
+ * @param {Record<string, {key: string, provider?: string, price?: number | string}>} stocksLookup
  */
 async function resolvePriceMap(portfolios, stocksLookup) {
   const uniqueNames = new Set();
@@ -34,7 +34,7 @@ async function resolvePriceMap(portfolios, stocksLookup) {
   const priceEntries = await Promise.all(
     Array.from(uniqueNames).map(async (name) => {
       const def = stocksLookup[name];
-      const price = await getStockPrice(def.key, def.provider);
+      const price = await getStockPrice(def.key, def.provider, def);
       return [name, price];
     })
   );
@@ -44,7 +44,7 @@ async function resolvePriceMap(portfolios, stocksLookup) {
 /**
  * Build portfolio snapshots including holdings with calculated prices/values.
  * @param {Array} portfolios
- * @param {Record<string, {key: string, provider?: string}>} stocksLookup
+ * @param {Record<string, {key: string, provider?: string, price?: number | string}>} stocksLookup
  */
 async function buildPortfolioSnapshots(portfolios, stocksLookup) {
   const priceMap = await resolvePriceMap(portfolios, stocksLookup);
@@ -64,7 +64,9 @@ async function buildPortfolioSnapshots(portfolios, stocksLookup) {
       if (typeof price !== 'number' || Number.isNaN(price)) {
         throw new Error(`Failed to resolve price for ${holding.name}`);
       }
-      const marketValue = Number((quantity * price).toFixed(2));
+      // Gilts quoted per £100 nominal are valued at quantity × price / 100.
+      const divisor = def.provider === 'cost' ? 100 : 1;
+      const marketValue = Number(((quantity * price) / divisor).toFixed(2));
       holdings.push({
         name: holding.name,
         symbol: def.key || '',

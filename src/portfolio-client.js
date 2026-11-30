@@ -148,14 +148,35 @@ async function getTwelveDataPrice(key) {
 }
 
 /**
+ * Use the executed purchase cost supplied in the stock definition, with no
+ * external price lookup. Prices are per £100 nominal for gilt holdings.
+ * @param {string} key
+ * @param {{ price?: number | string }} [def]
+ * @returns {number}
+ */
+function getCostPrice(key, def) {
+  const raw = def?.price;
+  const price = typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : raw;
+  if (typeof price !== 'number' || !Number.isFinite(price)) {
+    throw new Error(
+      `Cost provider requires a numeric "price" (per £100 nominal) in the stock definition for key ${key}`
+    );
+  }
+  return price;
+}
+
+/**
  * Fetch current price for a given stock key using configured provider.
  * Defaults to FT tearsheet.
  * @param {string} key
  * @param {string} [provider]
+ * @param {{ key?: string, provider?: string, price?: number | string }} [def]
  * @returns {Promise<number>}
  */
-async function getStockPrice(key, provider = 'ft') {
-  if (provider === 'alphavantage') {
+async function getStockPrice(key, provider = 'ft', def) {
+  if (provider === 'cost') {
+    return getCostPrice(key, def);
+  } else if (provider === 'alphavantage') {
     return getAlphaVantagePrice(key);
   } else if (provider === 'finnhub') {
     return getFinnhubPrice(key);
@@ -167,9 +188,11 @@ async function getStockPrice(key, provider = 'ft') {
 
 /**
  * Calculate total value of a portfolio entry using defined stocks mapping.
+ * Cost-priced holdings are quoted per £100 nominal, so their value is
+ * quantity × price / 100; other providers use quantity × price.
  *
  * @param {{ cash?: number, stocks: Array<{ name: string, quantity: number }> }} entry
- * @param {{ [name: string]: { key: string, provider?: string } }} stocksMap
+ * @param {{ [name: string]: { key: string, provider?: string, price?: number | string } }} stocksMap
  * @returns {Promise<number>}
  */
 async function getPortfolioValue(entry, stocksMap) {
@@ -177,8 +200,9 @@ async function getPortfolioValue(entry, stocksMap) {
   for (const { name, quantity } of entry.stocks) {
     const def = stocksMap[name];
     if (!def) throw new Error(`Unknown stock definition: ${name}`);
-    const price = await getStockPrice(def.key, def.provider);
-    total += price * quantity;
+    const price = await getStockPrice(def.key, def.provider, def);
+    const holdingValue = def.provider === 'cost' ? (price * quantity) / 100 : price * quantity;
+    total += holdingValue;
   }
   return Number(total.toFixed(2));
 }

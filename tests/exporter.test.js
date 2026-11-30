@@ -137,3 +137,87 @@ describe('formatHoldingsJson', () => {
     });
   });
 });
+
+describe('cost provider gilts', () => {
+  const giltMapping = {
+    stocks: [
+      { name: 'Treasury 0 7/8% 2029', key: 'TR29', provider: 'cost', price: 89.564 },
+      { name: 'Treasury 0 3/8% 2030', key: 'TG30', provider: 'cost', price: 84.6024 },
+      { name: 'Treasury 0 1/4% 2031', key: 'TG31', provider: 'cost', price: 81.3823 },
+    ],
+    portfolios: [
+      {
+        name: 'ii GIA - Rob',
+        cash: 0,
+        accountId: 'acct-gia-rob',
+        stocks: [
+          { name: 'Treasury 0 7/8% 2029', quantity: 66355 },
+          { name: 'Treasury 0 3/8% 2030', quantity: 70289 },
+          { name: 'Treasury 0 1/4% 2031', quantity: 73031 },
+        ],
+      },
+    ],
+  };
+
+  beforeEach(() => {
+    getStockPrice.mockImplementation(async (key) => {
+      if (key === 'TR29') return 89.564;
+      if (key === 'TG30') return 84.6024;
+      if (key === 'TG31') return 81.3823;
+      throw new Error(`Unknown key ${key}`);
+    });
+  });
+
+  it('values holdings at quantity × price / 100 while keeping unitPrice and quantity per £100', async () => {
+    const stocksLookup = buildStocksLookup(giltMapping.stocks);
+    const snapshots = await buildPortfolioSnapshots(giltMapping.portfolios, stocksLookup);
+    const snapshot = snapshots[0];
+
+    expect(snapshot.totalValue).toBe(178330.68);
+    expect(snapshot.stocks).toEqual([
+      {
+        name: 'Treasury 0 7/8% 2029',
+        symbol: 'TR29',
+        provider: 'cost',
+        quantity: 66355,
+        price: 89.564,
+        marketValue: 59430.19,
+      },
+      {
+        name: 'Treasury 0 3/8% 2030',
+        symbol: 'TG30',
+        provider: 'cost',
+        quantity: 70289,
+        price: 84.6024,
+        marketValue: 59466.18,
+      },
+      {
+        name: 'Treasury 0 1/4% 2031',
+        symbol: 'TG31',
+        provider: 'cost',
+        quantity: 73031,
+        price: 81.3823,
+        marketValue: 59434.31,
+      },
+    ]);
+
+    const positions = formatPositionsJson(snapshots, []);
+    expect(positions[0]).toMatchObject({
+      provider: 'cost',
+      quantity: 66355,
+      unitPrice: 89.564,
+      marketValue: 59430.19,
+    });
+
+    const holdings = formatHoldingsJson(snapshots);
+    expect(holdings[0]).toMatchObject({
+      provider: 'cost',
+      totalQuantity: 66355,
+      unitPrice: 89.564,
+      totalMarketValue: 59430.19,
+    });
+
+    const csv = await generateExportCsv('holdings', giltMapping, []);
+    expect(csv).toContain('Treasury 0 7/8% 2029,TR29,cost,66355,89.5640,59430.19');
+  });
+});
