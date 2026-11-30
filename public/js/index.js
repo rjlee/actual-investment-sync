@@ -65,12 +65,14 @@
         )}" placeholder="Symbol"/></td>
         <td>
           <select class="form-select form-select-sm stock-provider" data-s="${sIndex}">
-            <option value="ft"${stock.provider !== 'alphavantage' && stock.provider !== 'finnhub' && stock.provider !== 'twelvedata' ? ' selected' : ''}>FT</option>
+            <option value="ft"${!['alphavantage', 'finnhub', 'twelvedata', 'cost'].includes(stock.provider) ? ' selected' : ''}>FT</option>
             <option value="alphavantage"${stock.provider === 'alphavantage' ? ' selected' : ''}>AlphaVantage</option>
             <option value="finnhub"${stock.provider === 'finnhub' ? ' selected' : ''}>Finnhub</option>
             <option value="twelvedata"${stock.provider === 'twelvedata' ? ' selected' : ''}>TwelveData</option>
+            <option value="cost"${stock.provider === 'cost' ? ' selected' : ''}>Cost (per £100)</option>
           </select>
         </td>
+        <td><input type="number" step="0.0001" class="form-control form-control-sm stock-price" data-s="${sIndex}" value="${escapeHtml(stock.price ?? '')}" placeholder="Cost price"/></td>
         <td><button type="button" class="btn-close btn-remove-stock" data-s="${sIndex}" aria-label="Remove"></button></td>
       </tr>`;
   }
@@ -79,7 +81,7 @@
     const container = document.getElementById('stocks');
     container.innerHTML = `
       <table class="table table-sm table-bordered mb-2">
-        <thead><tr><th>Name</th><th>Symbol</th><th>Provider</th><th></th></tr></thead>
+        <thead><tr><th>Name</th><th>Symbol</th><th>Provider</th><th>Cost price</th><th></th></tr></thead>
         <tbody></tbody>
       </table>`;
     const tbody = container.querySelector('tbody');
@@ -116,6 +118,17 @@
     document.querySelectorAll('.stock-provider').forEach((sel) => {
       sel.addEventListener('change', (e) => {
         stocksConfig[parseInt(e.target.dataset.s, 10)].provider = e.target.value;
+      });
+    });
+    document.querySelectorAll('.stock-price').forEach((input) => {
+      input.addEventListener('input', (e) => {
+        const s = parseInt(e.target.dataset.s, 10);
+        const value = e.target.value.trim();
+        if (value === '') {
+          delete stocksConfig[s].price;
+        } else {
+          stocksConfig[s].price = Number(value);
+        }
       });
     });
   }
