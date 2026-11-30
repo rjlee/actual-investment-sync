@@ -62,6 +62,36 @@ describe('getStockPrice', () => {
     expect(price).toBeCloseTo(45.67);
   });
 
+  it('returns the configured price for the cost provider without a network call', async () => {
+    axios.get.mockClear();
+    const price = await getStockPrice('TR29', 'cost', { price: 89.564 });
+    expect(price).toBe(89.564);
+    expect(axios.get).not.toHaveBeenCalled();
+  });
+
+  it('accepts a numeric string for the cost provider', async () => {
+    const price = await getStockPrice('TG30', 'cost', { price: '84.6024' });
+    expect(price).toBe(84.6024);
+  });
+
+  it('throws when the cost provider has no configured price', async () => {
+    await expect(getStockPrice('TR29', 'cost', {})).rejects.toThrow(
+      /Cost provider requires a numeric "price".*TR29/
+    );
+    await expect(getStockPrice('TR29', 'cost')).rejects.toThrow(
+      /Cost provider requires a numeric "price".*TR29/
+    );
+  });
+
+  it('throws when the configured cost price is not a number', async () => {
+    await expect(getStockPrice('TG31', 'cost', { price: 'not-a-number' })).rejects.toThrow(
+      /Cost provider requires a numeric "price".*TG31/
+    );
+    await expect(getStockPrice('TG31', 'cost', { price: null })).rejects.toThrow(
+      /Cost provider requires a numeric "price".*TG31/
+    );
+  });
+
   it('parses price from FT HTML via quote__bar selector', async () => {
     const html = `
       <ul class="mod-tearsheet-overview__quote__bar">
@@ -144,6 +174,20 @@ describe('getPortfolioValue', () => {
       });
     const total = await getPortfolioValue(entry, stocksMap);
     expect(total).toBe(5 + 2 * 10 + 3 * 20);
+  });
+
+  it('values cost-priced holdings per £100 nominal', async () => {
+    axios.get.mockClear();
+    const entry = {
+      cash: 0,
+      stocks: [{ name: 'Treasury 0 7/8% 2029', quantity: 66355 }],
+    };
+    const stocksMap = {
+      'Treasury 0 7/8% 2029': { key: 'TR29', provider: 'cost', price: 89.564 },
+    };
+    const total = await getPortfolioValue(entry, stocksMap);
+    expect(total).toBe(Number(((66355 * 89.564) / 100).toFixed(2)));
+    expect(axios.get).not.toHaveBeenCalled();
   });
 });
 
