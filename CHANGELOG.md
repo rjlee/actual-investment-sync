@@ -1,3 +1,10 @@
+## [1.5.3](https://github.com/rjlee/actual-investment-sync/compare/v1.5.2...v1.5.3) (2026-11-30)
+
+
+### Reverts
+
+* Revert "ci: grant Docker build workflow cache permissions ([#223](https://github.com/rjlee/actual-investment-sync/issues/223))" ([#224](https://github.com/rjlee/actual-investment-sync/issues/224)) ([b766ef4](https://github.com/rjlee/actual-investment-sync/commit/b766ef43032c19c29b6a9076a0142444b4fb6455))
+
 ## [1.5.2](https://github.com/rjlee/actual-investment-sync/compare/v1.5.1...v1.5.2) (2026-11-30)
 
 
