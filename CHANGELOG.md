@@ -1,3 +1,10 @@
+## [1.5.4](https://github.com/rjlee/actual-investment-sync/compare/v1.5.3...v1.5.4) (2026-12-13)
+
+
+### Bug Fixes
+
+* **ci:** bump Node.js to 26.13.0 for semantic-release 26 ([fa01dc4](https://github.com/rjlee/actual-investment-sync/commit/fa01dc4215a9e7c46841cbdfc22b5f7a61cc4619))
+
 ## [1.5.3](https://github.com/rjlee/actual-investment-sync/compare/v1.5.2...v1.5.3) (2026-11-30)
 
 
